@@ -1,0 +1,6 @@
+# environment for the runs in results/ (2026-12-05)
+machine: Apple M1 Pro · macOS 27.3
+python: Python 3.14.0
+numpy 2.5.5
+matplotlib 3.11.2
+$ uv venv .venv && uv pip install numpy matplotlib     # the script: pip install numpy matplotlib

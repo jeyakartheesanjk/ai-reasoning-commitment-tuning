@@ -1,0 +1,12 @@
+1) amplification P**(-q), relative to the q=0 (RLVR) gradient
+   P = 0.1: q=0 -> 1.00, q=0.5 -> 3.16, q=0.75 -> 5.62, q=1 -> 10.00
+   P = 1e-09: q=0 -> 1.00, q=0.5 -> 31,622.78, q=0.75 -> 5,623,413.25, q=1 -> 1,000,000,000.00
+
+2) one example, P(label) = 0.4775. Max |difference| from the finite-difference gradient of l_q:
+   q     script vs l_q    script vs l_(q+1)   FIX vs l_q
+   0.0        3.61e-02          3.16e-11       2.16e-11
+   0.5        5.22e-02          1.39e-10       3.59e-11
+   0.75       6.28e-02          1.05e-10       1.53e-10
+   1.0        7.55e-02          7.52e-11       3.16e-11
+
+   script q=0 is the plain log-loss (q=1 pole, SFT-like); script q=1 is l_2 = 1/P - 1, beyond the paper's range

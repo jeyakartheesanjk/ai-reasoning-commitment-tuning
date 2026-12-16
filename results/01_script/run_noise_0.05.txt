@@ -1,0 +1,5 @@
+Dataset size: 1000
+Incorrect labels: 50
+Commitment q=0.0: Accuracy=0.9950
+Commitment q=0.75: Accuracy=0.9920
+Commitment q=1.0: Accuracy=0.9910

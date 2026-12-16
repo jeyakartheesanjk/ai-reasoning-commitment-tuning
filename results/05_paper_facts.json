@@ -1,0 +1,60 @@
+{
+  "_note": "Facts about the research, read from the primary sources on 2026-12-05. Not measured by me. Every research number narrated in the video comes from this file.",
+  "sources": {
+    "paper": "https://arxiv.org/abs/2604.25907",
+    "paper_title": "How Fast Should a Model Commit to Supervision? Training Reasoning Models on the Tsallis Loss Continuum",
+    "paper_title_v2_v3_html": "How Fast Should a Model Commit to Supervision? Training Reasoning Models on the J_Q Loss Continuum",
+    "paper_versions": {"v1": "2026-04-28", "v2": "2026-05-07", "v3": "2026-10-30"},
+    "authors": ["Chu-Cheng Lin", "Eugene Ie"],
+    "affiliation": "Google",
+    "blog": "https://research.google/blog/commitment-tuning-training-reasoning-models-without-annotated-rationales/",
+    "blog_date": "2026-12-04"
+  },
+  "loss": {
+    "ln_q": "ln_q(u) = (u^(1-q) - 1) / (1-q), ln_1 = ln",
+    "l_q": "l_q = -ln_q(P) = (1 - P^(1-q)) / (1-q)",
+    "q0": "l_0 = 1 - P: RLVR under exact-match reward (exploitation pole)",
+    "q1": "l_1 = -log P: log marginal likelihood, reasoning trace marginalised as a latent variable (density-estimation pole)",
+    "gradient": "grad l_q = P^(-q) grad l_0 = P^(1-q) grad l_1  (Prop. 2.2)"
+  },
+  "theory": {
+    "escape_time": "T_q = Theta(p0^-(1-q) / (1-q)) for q < 1, T_1 = Theta(log(1/p0)) (Theorems 3.1, 3.2; stylized)",
+    "pole_q0": "Omega(1/p0) to escape cold start, robust to label noise",
+    "pole_q1": "Theta(log(1/p0)) to escape, memorizes label noise"
+  },
+  "garl": {
+    "estimator": "sample M traces z_m ~ p(z|x); w_m = p(y*|x,z_m) teacher-forced; step g_bar / w_bar^q",
+    "M": {"Qwen 3 0.6B": 32, "Gemma 4 E4B": 32, "Qwen 3 8B": 16},
+    "q0": "RB-REINFORCE / VeriFree",
+    "q1": "IWAE gradient estimator",
+    "paft": "companion method: importance-resample traces, SFT-style gradients scaled by w_bar^(1-q); EM at q=1"
+  },
+  "models": ["Qwen 3 0.6B", "Qwen 3 8B", "Gemma 4 E4B"],
+  "benchmarks": ["FinQA", "HotPotQA", "MuSiQue"],
+  "metrics": ["pass@1", "pass@16", "majority vote @16"],
+  "cold_start": {
+    "setting": "linearized (question, answer) pairs, no task description, no formatting instructions, no annotated rationales",
+    "grpo": "0 on every metric, all three models and benchmarks",
+    "initial_success": "about 1e-9 for Qwen 3 0.6B without task prompts (blog)",
+    "thresholds": [
+      {"model": "Qwen 3 0.6B", "q": 0.75, "benchmarks": "all three"},
+      {"model": "Qwen 3 8B", "q": 0.85, "benchmarks": "all three", "note": "q=0.75 now fails"},
+      {"model": "Gemma 4 E4B", "q": 0.5, "benchmarks": "FinQA, HotPotQA"},
+      {"model": "Gemma 4 E4B", "q": 0.75, "benchmarks": "MuSiQue"}
+    ]
+  },
+  "label_noise": {
+    "setup": "FinQA, Qwen 3 0.6B, cold-start GARL; 20% of training examples get the answer of another training example",
+    "q1": {"pass@1": [21.9, 15.6, -29], "pass@16": [58.7, 51.4, -12], "maj@16": [33.5, 27.3, -19]},
+    "q075": {"pass@1": [30.5, 29.6, -3], "pass@16": [61.5, 61.3, -0.3], "maj@16": [38.6, 38.1, -1]},
+    "format": "[clean, noisy, relative change %]",
+    "seeds": "q=0.75 clean is a 3-seed mean; other cells single-seed (paper Table 2)"
+  },
+  "vs_prompted_grpo_0_6b": "cold-start GARL q=0.75 vs prompted reward-shaped GRPO, maj@16: +1.5, +2.0, +1.6 (FinQA, HotPotQA, MuSiQue)",
+  "limitations": [
+    "experiments are text question answering only",
+    "robotics, app agents and chemistry are named in the blog as motivation, not tested",
+    "GARL can be unstable with prompted inputs at the default learning rate (paper)",
+    "theory is stylized; annealing q is future work"
+  ]
+}
